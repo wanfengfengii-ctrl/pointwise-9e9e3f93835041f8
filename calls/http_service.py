@@ -16,12 +16,14 @@ from catalog.publication import get_current_menu, get_frozen_menu, publish_menu
 from catalog.scripts import get_revision, save_revision
 from guide_store import GuideError, NotFound, open_store, required_text, transaction
 from line.deadlines import capture_due_deadline, initialize_deadlines, list_due_deadlines
-from line.digits import capture_digit
+from line.digits import capture_ambiguous_digit, capture_digit
 from line.evidence import export_report, initialize_evidence, receive_event
 from line.prompts import get_prompt_playback, play_menu_prompt
 from line.rounds import initialize_rounds
 from review.lookup import find_review_for_call, get_sealed_review, initialize_reviews
 from review.seal import seal_call_review
+from selection.clarification import (answer_question, initialize_clarifications,
+                                     offer_question)
 from selection.decisions import (get_call_selection_status, get_selection,
                                  initialize_decisions, reconcile_selections)
 from selection.playback import drain_ready_playback, play_next_selection
@@ -123,13 +125,22 @@ WRITE_ROUTES = {
     ('/menus', 'draft'): Route(save_code_draft, ('draft_id', 'rows')),
     ('/menus', 'publish'): Route(publish_menu, ('menu_id', 'menu_key', 'draft_id')),
     ('/call', 'open'): Route(open_call, ('call_id', 'request_id', 'menu_id'), device=True),
-    ('/call', 'switch'): Route(request_menu_switch, ('call_id', 'request_id', 'menu_id')),
+    ('/call', 'switch'): Route(request_menu_switch, ('call_id', 'request_id', 'menu_id'),
+                               device=True),
     ('/call', 'hangup'): Route(hang_up_call, ('call_id', 'request_id'), ('tick',), device=True),
     ('/events', 'prompt'): Route(play_menu_prompt, ('call_id', 'request_id', 'event_id', 'tick'),
                                  device=True),
     ('/events', 'digit'): Route(capture_digit, ('call_id', 'event_id', 'tick', 'digit'), device=True),
+    ('/events', 'ambiguous-digit'): Route(capture_ambiguous_digit,
+                                          ('call_id', 'event_id', 'tick', 'candidates'),
+                                          device=True),
     ('/events', 'deadline'): Route(capture_due_deadline, ('call_id', 'digit_event_id', 'tick'),
                                    device=True),
+    ('/selection', 'offer'): Route(offer_question, ('call_id', 'event_id', 'request_id'),
+                                   device=True),
+    ('/selection', 'answer'): Route(answer_question,
+                                    ('call_id', 'question_id', 'option_id', 'request_id'),
+                                    device=True),
     ('/review', 'seal'): Route(seal_call_review, ('call_id',)),
 }
 
@@ -234,6 +245,7 @@ def initialize_service(db_path):
             initialize_decisions(db)
             initialize_play_queue(db)
             initialize_receipts(db)
+            initialize_clarifications(db)
             initialize_reviews(db)
             return seed_empty_gallery(db, seed)
 

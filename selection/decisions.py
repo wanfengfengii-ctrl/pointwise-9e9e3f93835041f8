@@ -42,8 +42,15 @@ def _selection_id(event):
     return f'selection:{event.event_id}'
 
 
-def _store_result(db, event, status, decision=None):
+def _store_result(db, event, status, decision=None, *, force=False):
     payload = encode(asdict(decision)) if decision is not None else None
+    if force:
+        db.execute('''
+            INSERT INTO selection_results VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(call_id, selection_id) DO UPDATE SET
+                status = excluded.status, decision_json = excluded.decision_json
+        ''', (event.call_id, _selection_id(event), event.event_id, status, payload))
+        return
     db.execute('''
         INSERT INTO selection_results VALUES (?, ?, ?, ?, ?)
         ON CONFLICT(call_id, selection_id) DO UPDATE SET
@@ -60,6 +67,18 @@ def _formal_decision(event, round_, entry):
 
 
 def reconcile_selections(db, call_id):
+    from selection.clarification import find_received_ambiguous, reconcile_ambiguous
+
+    ambiguous = find_received_ambiguous(db, call_id)
+    if ambiguous is not None:
+        def store(event_id, status, decision, force):
+            window = get_evidence_window(db, call_id)
+            event = next(item for item in [*window.confirmed, *window.unconfirmed]
+                         if item.event_id == event_id)
+            _store_result(db, event, status, decision, force=force)
+
+        return reconcile_ambiguous(db, call_id, ambiguous, store)
+
     window = get_evidence_window(db, call_id)
     current_round = None
     prefix = PrefixState()
