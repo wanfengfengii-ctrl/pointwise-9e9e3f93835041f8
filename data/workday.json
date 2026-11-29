@@ -1,0 +1,15 @@
+{
+  "call_id": "opening-demo",
+  "draft_id": "alpha-draft",
+  "actions": [
+    ["/call", "open", {"request_id": "open", "menu_id": "alpha-v1"}],
+    ["/events", "prompt", {"request_id": "open", "event_id": "prompt-a", "tick": 0}],
+    ["/events", "digit", {"event_id": "key-a", "digit": "1", "tick": 1}],
+    ["/call", "switch", {"request_id": "change", "menu_id": "beta-v1"}],
+    ["/events", "deadline", {"digit_event_id": "key-a", "tick": 4}],
+    ["/events", "prompt", {"request_id": "change", "event_id": "prompt-b", "tick": 4}],
+    ["/events", "digit", {"event_id": "key-b", "digit": "2", "tick": 5}]
+  ],
+  "early_reports": ["prompt-a", "key-a", "key-b", "prompt-b"],
+  "backfill": "deadline:key-a"
+}

@@ -1,0 +1,18 @@
+{
+  "revisions": [
+    {"exhibit_id": "alpha-short", "revision_id": "r1", "text": "转动手轮，观察齿轮的传动方向。", "audio_id": "audio:gears:intro:r1"},
+    {"exhibit_id": "alpha-long", "revision_id": "r1", "text": "沿记号数转动圈数，比较两只齿轮的传动比。", "audio_id": "audio:gears:ratio:r1"},
+    {"exhibit_id": "lens", "revision_id": "r1", "text": "平移凸透镜，找到投影边缘最清晰的位置。", "audio_id": "audio:lens:r1"},
+    {"exhibit_id": "beta-item", "revision_id": "r1", "text": "在展台旁听两个音叉，比较它们的音高。", "audio_id": "audio:tuning-forks:r1"}
+  ],
+  "menus": [
+    {"menu_id": "alpha-v1", "menu_key": "alpha", "draft_id": "alpha-draft", "rows": [
+      {"code": "1", "exhibit_id": "alpha-short", "revision_id": "r1"},
+      {"code": "12", "exhibit_id": "alpha-long", "revision_id": "r1"},
+      {"code": "03", "exhibit_id": "lens", "revision_id": "r1"}
+    ]},
+    {"menu_id": "beta-v1", "menu_key": "beta", "draft_id": "beta-draft", "rows": [
+      {"code": "2", "exhibit_id": "beta-item", "revision_id": "r1"}
+    ]}
+  ]
+}
